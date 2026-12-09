@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X MART Order Guide</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f6f8;
+      color: #252525;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #202020;
+      color: white;
+      padding: 22px 18px;
+    }
+
+    .header-inner, main {
+      max-width: 1050px;
+      margin: auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #dddddd;
+      font-size: 14px;
+    }
+
+    main { padding: 18px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      background: white;
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    select, input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #d4d7dc;
+      border-radius: 9px;
+      background: white;
+      font-size: 16px;
+    }
+
+    .search-field { grid-column: 1 / -1; }
+
+    .period-section {
+      background: white;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .period-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .period-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .period-buttons button {
+      padding: 12px 6px;
+      border: 1px solid #d4d7dc;
+      border-radius: 9px;
+      background: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .period-buttons button.active {
+      background: #252525;
+      color: white;
+      border-color: #252525;
+    }
+
+    .results-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 2px 12px;
+      gap: 10px;
+    }
+
+    .results-heading h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+
+    #count {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .product-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      min-width: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+
+    .product-name {
+      font-size: 17px;
+      font-weight: bold;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      margin-bottom: 10px;
+    }
+
+    .product-code {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    .barcode-area {
+      background: #fff;
+      border: 1px solid #eeeeee;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .barcode-area svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .barcode-number {
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin-top: 3px;
+      color: #555;
+      overflow-wrap: anywhere;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .detail-box {
+      background: #f5f6f8;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .detail-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .detail-value {
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .stock-section {
+      border-top: 1px solid #eeeeee;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .stock-section label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    .suggestion {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #fff5d8;
+      border-radius: 9px;
+    }
+
+    .suggestion strong {
+      display: block;
+      font-size: 22px;
+      margin-top: 3px;
+    }
+
+    .history {
+      margin-top: 14px;
+      border-top: 1px solid #eeeeee;
+      padding-top: 12px;
+    }
+
+    .history summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 5px 0;
+    }
+
+    .history table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .history th, .history td {
+      padding: 8px 5px;
+      border-bottom: 1px solid #eeeeee;
+      text-align: left;
+    }
+
+    .history th:last-child, .history td:last-child {
+      text-align: right;
+    }
+
+    .empty, .loading, .error {
+      background: white;
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      grid-column: 1 / -1;
+      line-height: 1.6;
+    }
+
+    .error { color: #b42318; }
+
+    footer {
+      text-align: center;
+      padding: 25px 10px;
+      color: #888;
+      font-size: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .product-list { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
+      .search-field { grid-column: auto; }
+      main { padding: 12px; }
+      .product-card { padding: 14px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>X MART</h1>
+    <p>PRODUCT ORDER GUIDE</p>
+  </div>
+</header>
+
+<main>
+
+  <section class="filters">
+    <div class="field">
+      <label for="branch">SELECT BRANCH / 門市</label>
+      <select id="branch">
+        <option value="">Loading branches...</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="type">PRODUCT TYPE / 商品類別</label>
+      <select id="type">
+        <option value="">Loading categories...</option>
+      </select>
+    </div>
+
+    <div class="field search-field">
+      <label for="search">SEARCH PRODUCT / 搜尋商品</label>
+      <input id="search" type="search" placeholder="Product name, code or barcode...">
+    </div>
+  </section>
+
+  <section class="period-section">
+    <div class="period-title">SALES ESTIMATE PERIOD / 預估銷售期間</div>
+    <div class="period-buttons">
+      <button type="button" data-days="7" class="active">1 WEEK</button>
+      <button type="button" data-days="14">2 WEEKS</button>
+      <button type="button" data-days="30">1 MONTH</button>
+    </div>
+  </section>
+
+  <div class="results-heading">
+    <h2>PRODUCT CATALOGUE</h2>
+    <span id="count"></span>
+  </div>
+
+  <section id="products" class="product-list">
+    <div class="loading">Loading X MART products...</div>
+  </section>
+
+</main>
+
+<footer>
+  X MART ORDER GUIDE · Product information from Google Sheets
+</footer>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbwDegFLQdrNvpjd6dBN_HMBlac-dEmduVVuAL-al8TcKYJ4FtNJaRED8CroK55Qruh2/exec";
+
+  let allProducts = [];
+  let selectedBranch = "MF";
+  let selectedType = "";
+  let selectedDays = 7;
+
+  const branchSelect = document.getElementById("branch");
+  const typeSelect = document.getElementById("type");
+  const searchInput = document.getElementById("search");
+  const productContainer = document.getElementById("products");
+  const countLabel = document.getElementById("count");
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  async function loadData() {
+    try {
+      const response = await fetch(API_URL);
+      if (!response.ok) throw new Error("HTTP " + response.status);
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.message || "API returned an error.");
+      }
+
+      allProducts = result.data.products || [];
+
+      branchSelect.innerHTML = result.data.branches.map(branch =>
+        `<option value="${escapeHTML(branch)}">${escapeHTML(branch)}</option>`
+      ).join("");
+
+      typeSelect.innerHTML =
+        `<option value="">ALL PRODUCT TYPES</option>` +
+        result.data.types.map(type =>
+          `<option value="${escapeHTML(type)}">${escapeHTML(type)}</option>`
+        ).join("");
+
+      selectedBranch = branchSelect.value;
+      renderProducts();
+
+    } catch (error) {
+      productContainer.innerHTML =
+        `<div class="error">
+          Unable to load product data.<br>
+          ${escapeHTML(error.message)}<br><br>
+          Please refresh the page or check the API connection.
+        </div>`;
+    }
+  }
+
+  function renderProducts() {
+    const keyword = searchInput.value.trim().toLowerCase();
+
+    const filtered = allProducts.filter(product => {
+      const matchesType = !selectedType || product.type === selectedType;
+
+      const searchText = [
+        product.name,
+        product.code,
+        product.barcode,
+        product.type
+      ].join(" ").toLowerCase();
+
+      return matchesType && searchText.includes(keyword);
+    });
+
+    countLabel.textContent = filtered.length + " products";
+
+    if (filtered.length === 0) {
+      productContainer.innerHTML =
+        `<div class="empty">No products found.<br>沒有找到商品</div>`;
+      return;
+    }
+
+    productContainer.innerHTML = filtered.map((product, index) => {
+      const branchData = product.branches[selectedBranch] || {};
+      const average = Number(branchData.monthlyAverage) || 0;
+      const expected = average * selectedDays / 30;
+      const expectedDisplay = Number(expected.toFixed(1));
+      const history = branchData.history || [];
+
+      const photo = product.photo
+        ? `<img src="${escapeHTML(product.photo)}" alt="" style="width:100%;max-height:150px;object-fit:contain;margin-bottom:10px;">`
+        : "";
+
+      const historyRows = history.length
+        ? history.slice().reverse().map(item =>
+            `<tr>
+              <td>${escapeHTML(item.month)}</td>
+              <td>${Number(item.quantity) || 0}</td>
+            </tr>`
+          ).join("")
+        : `<tr><td colspan="2">No monthly history available</td></tr>`;
+
+      return `
+        <article class="product-card">
+          ${photo}
+
+          <div class="product-name">${escapeHTML(product.name)}</div>
+          <div class="product-code">
+            PRODUCT CODE: ${escapeHTML(product.code)}
+          </div>
+
+          <div class="barcode-area">
+            <svg id="barcode-${index}"></svg>
+            <div class="barcode-number">${escapeHTML(product.barcode)}</div>
+          </div>
+
+          <div class="details">
+            <div class="detail-box">
+              <div class="detail-label">MINIMUM ORDER</div>
+              <div class="detail-value">${Number(product.minimumOrder) || 0}</div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-label">MONTHLY AVG. SALES</div>
+              <div class="detail-value">${average}</div>
+            </div>
+            <div class="detail-box" style="grid-column:1/-1">
+              <div class="detail-label">EXPECTED SALES · ${selectedDays} DAYS</div>
+              <div class="detail-value">${expectedDisplay}</div>
+            </div>
+          </div>
+
+          <div class="stock-section">
+            <label for="stock-${index}">CURRENT STOCK / 目前庫存</label>
+            <input
+              id="stock-${index}"
+              class="stock-input"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="Enter current stock"
+              inputmode="numeric"
+              data-expected="${expected}"
+              data-card="${index}"
+            >
+
+            <div class="suggestion" id="suggestion-${index}">
+              SUGGESTED ORDER / 建議訂貨量
+              <strong id="suggestion-value-${index}">0</strong>
+              <small>Based on expected sales minus current stock. Minimum order is shown for reference only.</small>
+            </div>
+          </div>
+
+          <details class="history">
+            <summary>MONTHLY SALES HISTORY / 每月銷售紀錄</summary>
+            <table>
+              <thead>
+                <tr><th>MONTH</th><th>NET SALES QTY</th></tr>
+              </thead>
+              <tbody>${historyRows}</tbody>
+            </table>
+          </details>
+        </article>
+      `;
+    }).join("");
+
+    // Draw scannable barcodes
+    filtered.forEach((product, index) => {
+      const barcode = String(product.barcode || "").trim();
+      const element = document.getElementById("barcode-" + index);
+
+      if (element && barcode && /^[0-9]+$/.test(barcode)) {
+        try {
+          JsBarcode(element, barcode, {
+            format: "EAN13",
+            width: 1.5,
+            height: 48,
+            displayValue: false,
+            margin: 2
+          });
+        } catch (error) {
+          element.outerHTML =
+            `<div style="font-size:12px;color:#b42318">Barcode unavailable</div>`;
+        }
+      } else if (element) {
+        element.outerHTML =
+          `<div style="font-size:12px;color:#777">No barcode available</div>`;
+      }
+    });
+  }
+
+  branchSelect.addEventListener("change", () => {
+    selectedBranch = branchSelect.value;
+    renderProducts();
+  });
+
+  typeSelect.addEventListener("change", () => {
+    selectedType = typeSelect.value;
+    renderProducts();
+  });
+
+  searchInput.addEventListener("input", renderProducts);
+
+  document.querySelectorAll(".period-buttons button").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedDays = Number(button.dataset.days);
+
+      document.querySelectorAll(".period-buttons button")
+        .forEach(item => item.classList.remove("active"));
+
+      button.classList.add("active");
+      renderProducts();
+    });
+  });
+
+  productContainer.addEventListener("input", event => {
+    if (!event.target.classList.contains("stock-input")) return;
+
+    const input = event.target;
+    const index = input.dataset.card;
+    const suggestion = document.getElementById("suggestion-" + index);
+    const value = document.getElementById("suggestion-value-" + index);
+
+    if (input.value.trim() === "" || Number(input.value) < 0) {
+      suggestion.style.display = "none";
+      return;
+    }
+
+    const stock = Number(input.value);
+    const expected = Number(input.dataset.expected);
+    const shortage = Math.max(0, Math.ceil(expected - stock));
+
+    value.textContent = shortage;
+    suggestion.style.display = "block";
+  });
+
+  loadData();
+</script>
+
+</body>
+</html>
